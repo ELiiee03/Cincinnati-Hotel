@@ -10,8 +10,9 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        body: ['Inter', 'sans-serif'],
-        headline: ['Inter', 'sans-serif'],
+        body: ['DM Sans', 'sans-serif'],
+        headline: ['Playfair Display', 'serif'],
+        decorative: ['Cormorant Garamond', 'serif'],
         code: ['monospace'],
       },
       colors: {

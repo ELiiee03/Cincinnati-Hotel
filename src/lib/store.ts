@@ -16,7 +16,6 @@ export type ContactLead = {
 class HotelStore {
   private static instance: HotelStore;
   
-  public hotelPdfText: string | null = null;
   public totalSessions: number = 0;
   public topicStats: Record<string, number> = {};
   public contactLeads: ContactLead[] = [];

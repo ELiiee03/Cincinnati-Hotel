@@ -35,22 +35,30 @@ export function ContactForm({ question, conversation, onSuccess }: ContactFormPr
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     try {
-      await submitContact({
+      const result = await submitContact({
         ...values,
         question,
-        conversation
+        conversation,
       });
+      if (!result.success) {
+        toast({
+          title: 'Could not send',
+          description: result.error,
+          variant: 'destructive',
+        });
+        return;
+      }
       toast({
-        title: "Inquiry Sent",
-        description: "Our guest relations specialist will contact you shortly.",
-        variant: "default",
+        title: 'Inquiry Sent',
+        description: 'Our guest relations specialist will contact you shortly.',
+        variant: 'default',
       });
       onSuccess();
-    } catch (error) {
+    } catch {
       toast({
-        title: "Error",
-        description: "Failed to send details. Please try again.",
-        variant: "destructive",
+        title: 'Error',
+        description: 'Failed to send details. Please try again.',
+        variant: 'destructive',
       });
     }
   }

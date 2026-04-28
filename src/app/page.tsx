@@ -4,14 +4,17 @@ import React from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { MessageSquare, ShieldCheck, Hotel } from 'lucide-react';
+import { HotelFeatures } from '@/components/HotelFeatures';
 
 export default function LandingPage() {
   return (
-    <main className="min-h-screen relative flex flex-col items-center justify-center p-6 md:p-12">
+    <main className="relative flex flex-col items-center w-full">
       {/* Texture and Background is handled in globals.css */}
       
-      <div className="max-w-5xl w-full space-y-16">
-        {/* Top Section */}
+      {/* Hero Section */}
+      <div className="min-h-screen w-full flex flex-col items-center justify-center p-6 md:p-12">
+        <div className="max-w-5xl w-full space-y-16">
+          {/* Top Section */}
         <div className="text-center space-y-6">
           <motion.div 
             initial={{ width: 0 }}
@@ -57,7 +60,7 @@ export default function LandingPage() {
 
               <Link href="/chat" className="mt-auto w-full">
                 <button className="w-full py-3 px-6 border border-primary text-primary hover:bg-primary hover:text-primary-foreground transition-all font-body font-medium uppercase tracking-widest text-sm rounded-md">
-                  Enter as Guest
+                  Regular User
                 </button>
               </Link>
             </div>
@@ -81,19 +84,25 @@ export default function LandingPage() {
 
               <Link href="/admin" className="mt-auto w-full">
                 <button className="w-full py-3 px-6 bg-secondary text-background hover:bg-foreground transition-all font-body font-medium uppercase tracking-widest text-sm rounded-md">
-                  Admin Access
+                  Admin
                 </button>
               </Link>
             </div>
           </motion.div>
         </div>
+      </div>
+      </div>
 
+      {/* Hotel Features Section */}
+      <HotelFeatures />
+
+      <div className="max-w-5xl w-full mt-16 p-6 md:p-12">
         {/* Footer */}
         <motion.footer 
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 1, delay: 1.2 }}
-          className="text-center pt-8 border-t border-border/20"
+          className="text-center pt-8 border-t border-border/20 w-full"
         >
           <p className="text-primary/40 text-xs tracking-widest uppercase">
             © Cincinnati Hotel. All rights reserved.

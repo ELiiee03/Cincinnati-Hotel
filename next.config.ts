@@ -1,7 +1,10 @@
 import type {NextConfig} from 'next';
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // pdfjs-dist references a worker file (pdf.worker.mjs) via a relative path at runtime.
+  // When Turbopack bundles it, that relative path breaks. Marking it as an external lets
+  // Node resolve it natively from node_modules where the worker file actually lives.
+  serverExternalPackages: ['pdfjs-dist'],
   typescript: {
     ignoreBuildErrors: true,
   },

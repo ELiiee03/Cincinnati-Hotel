@@ -1,0 +1,32 @@
+# n8n for Cincinnati Hotel concierge (chat orchestration).
+# Next.js stays on the host (npm run dev) unless you containerize it separately.
+#
+# Usage:
+#   1. Copy .env.n8n.example to .env.n8n and fill secrets (same N8N_INTERNAL_SECRET as .env.local, OPENAI_API_KEY).
+#   2. docker compose --env-file .env.n8n up -d
+#   3. Open http://localhost:5678 — create the workflow (docs/n8n-chat-docker.md).
+#
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:latest
+    ports:
+      - '5678:5678'
+    environment:
+      # Webhook URLs n8n generates (matches browser hitting localhost)
+      - N8N_HOST=localhost
+      - N8N_PORT=5678
+      - WEBHOOK_URL=http://localhost:5678/
+      - TZ=America/New_York
+      # Passed into workflows as $env.* — must match your Next dev server (see docs)
+      - NEXT_INTERNAL_APP_URL=${NEXT_INTERNAL_APP_URL:-http://host.docker.internal:9002}
+      - N8N_INTERNAL_SECRET=${N8N_INTERNAL_SECRET:?Set N8N_INTERNAL_SECRET in .env.n8n}
+      - OPENAI_CHAT_MODEL=${OPENAI_CHAT_MODEL:-gpt-4o-mini}
+      - OPENAI_API_KEY=${OPENAI_API_KEY:?Set OPENAI_API_KEY in .env.n8n}
+    volumes:
+      - n8n_data:/home/node/.n8n
+    extra_hosts:
+      # Ensures host.docker.internal exists on Linux Docker (often default on Docker Desktop Windows/Mac)
+      - 'host.docker.internal:host-gateway'
+
+volumes:
+  n8n_data:

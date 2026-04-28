@@ -1,36 +1,35 @@
 # Cincinnati Hotel — Grand Concierge AI
 
-A luxury hotel AI chatbot application built with Next.js, featuring an "Opulent" design aesthetic and powered by Genkit AI flows.
+A luxury hotel AI chatbot application built with Next.js, featuring an "Opulent" design aesthetic. Chat orchestration runs in **n8n** (see `docker-compose.yml` and `docs/n8n-chat-docker.md`). Retrieval uses **MongoDB Atlas** hybrid RAG (`$vectorSearch` + `$search` + `$rankFusion`) via an internal API route called by n8n.
 
 ## Architecture Overview
 ```
-Browser (React/NextJS) 
+Browser (React/NextJS)
    │
    ├─> Server Actions (NextJS Backend)
-   │     ├─> Genkit AI Flows (GPT-4o Mini)
-   │     ├─> In-Memory Storage Singleton
+   │     ├─> n8n (Docker): webhook → OpenAI “Cleo” JSON reply
+   │     │      └─> POST /api/internal/chat-retrieve (Bearer secret) → Voyage + hybrid retrieve
+   │     ├─> MongoDB Atlas: hotel_chunks + kb_meta
+   │     ├─> In-Memory Storage Singleton (sessions, topics, leads)
    │     └─> Nodemailer (Optional Implementation)
    │
    └─> Local Storage (Session Persistence)
 ```
 
 ## How It Works
-- **Knowledge Injection**: Admins upload a PDF in the Admin Dashboard. Text is extracted and stored in a server-side singleton store.
-- **AI Processing**: Every guest chat message is sent to the `guestHotelInformationQueryFlow`, which uses the extracted PDF text as context for the LLM.
-- **Escalation**: If the AI determines it cannot answer based on the context (`cannotAnswer: true`), an inline contact form appears for the guest to submit details.
-- **Analytics**: Admin stats are updated in real-time as guests interact with the chatbot, with topic categorization performed by the AI.
+- **Knowledge injection**: Admins upload a PDF in the Admin Dashboard. The server loads the PDF, chunks text, embeds with **Voyage AI**, and writes chunks to MongoDB (see `docs/atlas-hotel-chunks-setup.md`).
+- **AI processing**: Each guest message is sent to your **n8n webhook** (`N8N_CHAT_WEBHOOK_URL`). The workflow calls this app for retrieval, then calls the **OpenAI** Chat Completions API in n8n and returns structured JSON for Cleo.
+- **Escalation**: If the model sets `cannotAnswer: true`, an inline contact form appears for the guest to submit details.
+- **Analytics**: Admin stats use the in-memory store; topic categorization comes from the structured LLM output when the question is answered.
 
 ## Setup Instructions
-1. **Prerequisites**: Node.js 20+, OpenAI API Key.
+1. **Prerequisites**: Node.js 20+, MongoDB Atlas cluster (**8.0+** for `$rankFusion`), **OpenAI** (n8n chat) and **Voyage AI** API keys.
 2. **Installation**:
    ```bash
    npm install
    ```
 3. **Environment**:
-   Create a `.env.local` file with:
-   ```env
-   GOOGLE_GENAI_API_KEY=your_openai_key_if_using_google_plugin_or_configured_provider
-   ```
+   Copy `.env.example` to `.env.local` and set `MONGODB_URI`, `VOYAGEAI_API_KEY`, `N8N_CHAT_WEBHOOK_URL`, `N8N_INTERNAL_SECRET`, and optional model/index overrides. Start n8n with Docker (`docs/n8n-chat-docker.md`). Set `OPENAI_API_KEY` in `.env.n8n` for the LLM step in n8n.
 4. **Development**:
    ```bash
    npm run dev
@@ -41,7 +40,7 @@ Browser (React/NextJS)
 |---------|-------|-------|--------|
 | Chat | `processChat` | message, history, session | reply, topic, cannotAnswer |
 | Stats | `getStats` | - | totalSessions, topicStats, leads |
-| Upload | `uploadHotelInfo` | text | success: boolean |
+| Upload | `uploadHotelInfo` | FormData (`file`: PDF) | success, chunkCount (or error) |
 | Contact | `submitContact` | name, email, phone, question | success: boolean |
 
 ---
