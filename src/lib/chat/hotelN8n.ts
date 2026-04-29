@@ -7,6 +7,23 @@ import {
 const FALLBACK_REPLY =
   "I'm experiencing a momentary technical difficulty. Please try again in a moment.";
 
+/** n8n "Respond to Webhook" sometimes sends a leading `=` (expression artifact) before `{...}`. */
+function parseWebhookJsonBody(raw: string): unknown {
+  const trimmed = raw.trim().replace(/^\uFEFF/, '');
+  const brace = trimmed.indexOf('{');
+  const bracket = trimmed.indexOf('[');
+  const start =
+    brace === -1
+      ? bracket
+      : bracket === -1
+        ? brace
+        : Math.min(brace, bracket);
+  if (start === -1) {
+    throw new SyntaxError('No JSON object or array in response');
+  }
+  return JSON.parse(trimmed.slice(start));
+}
+
 /**
  * Orchestration runs in n8n (Docker). Next.js POSTs the guest payload to N8N_CHAT_WEBHOOK_URL.
  * n8n should respond with JSON matching chatOutputSchema.
@@ -51,10 +68,15 @@ export async function runHotelChat(input: {
     return { cannotAnswer: true, reply: FALLBACK_REPLY };
   }
 
+  const rawText = await res.text().catch(() => '');
   let body: unknown;
   try {
-    body = await res.json();
+    body = rawText ? parseWebhookJsonBody(rawText) : null;
   } catch {
+    console.error(
+      'n8n webhook returned non-JSON body (check Respond to Webhook output)',
+      rawText.slice(0, 500),
+    );
     return { cannotAnswer: true, reply: FALLBACK_REPLY };
   }
 

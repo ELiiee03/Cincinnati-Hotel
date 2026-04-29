@@ -11,10 +11,12 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { submitContact } from '@/app/actions';
 import { toast } from '@/hooks/use-toast';
 
+/** Recipient for escalation notifications — shown read-only on the form (matches server default). */
+const ESCALATION_EMAIL = 'idan@tauga.ai';
+
 const formSchema = z.object({
   name: z.string().min(2, "Name is required"),
   phone: z.string().min(5, "Valid phone is required"),
-  email: z.string().email("Invalid email address"),
 });
 
 type ContactFormProps = {
@@ -29,7 +31,6 @@ export function ContactForm({ question, conversation, onSuccess }: ContactFormPr
     defaultValues: {
       name: '',
       phone: '',
-      email: '',
     },
   });
 
@@ -37,6 +38,7 @@ export function ContactForm({ question, conversation, onSuccess }: ContactFormPr
     try {
       const result = await submitContact({
         ...values,
+        email: ESCALATION_EMAIL,
         question,
         conversation,
       });
@@ -106,19 +108,21 @@ export function ContactForm({ question, conversation, onSuccess }: ContactFormPr
             />
           </div>
 
-          <FormField
-            control={form.control}
-            name="email"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel className="uppercase text-[10px] tracking-widest text-primary/70">Email Address</FormLabel>
-                <FormControl>
-                  <Input {...field} className="bg-transparent border-0 border-b border-primary/30 rounded-none focus-visible:ring-0 focus-visible:border-primary transition-colors text-foreground" placeholder="john@example.com" />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+          <div className="space-y-2">
+            <FormLabel className="uppercase text-[10px] tracking-widest text-primary/70">
+              Notifications sent to
+            </FormLabel>
+            <Input
+              readOnly
+              aria-readonly="true"
+              tabIndex={-1}
+              value={ESCALATION_EMAIL}
+              className="bg-transparent border-0 border-b border-primary/30 rounded-none focus-visible:ring-0 opacity-70 cursor-default text-foreground"
+            />
+            <p className="text-[11px] text-muted-foreground font-body">
+              Escalation messages are routed to this address; it cannot be changed here.
+            </p>
+          </div>
 
           <Button type="submit" className="w-full bg-primary text-primary-foreground hover:bg-primary/90 font-medium uppercase tracking-widest py-6 text-sm">
             Send My Details

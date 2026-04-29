@@ -48,6 +48,14 @@ class HotelStore {
     };
     this.contactLeads.push(newLead);
   }
+
+  public removeLead(leadId: string) {
+    this.contactLeads = this.contactLeads.filter((l) => l.id !== leadId);
+  }
+
+  public removeTopicStat(topicKey: string) {
+    delete this.topicStats[topicKey];
+  }
 }
 
 export const store = HotelStore.getInstance();

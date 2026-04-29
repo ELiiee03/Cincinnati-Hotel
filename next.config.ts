@@ -4,7 +4,8 @@ const nextConfig: NextConfig = {
   // pdfjs-dist references a worker file (pdf.worker.mjs) via a relative path at runtime.
   // When Turbopack bundles it, that relative path breaks. Marking it as an external lets
   // Node resolve it natively from node_modules where the worker file actually lives.
-  serverExternalPackages: ['pdfjs-dist'],
+  // Native / Node-heavy drivers — let Node resolve them (Turbopack can fail to bundle these).
+  serverExternalPackages: ['pdfjs-dist', 'mongodb'],
   typescript: {
     ignoreBuildErrors: true,
   },

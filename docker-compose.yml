@@ -12,6 +12,8 @@ services:
     ports:
       - '5678:5678'
     environment:
+      # Allow {{ $env.VAR }} in expressions (defaults blocked in n8n 2.x — see N8N_BLOCK_ENV_ACCESS_IN_NODE)
+      - N8N_BLOCK_ENV_ACCESS_IN_NODE=false
       # Webhook URLs n8n generates (matches browser hitting localhost)
       - N8N_HOST=localhost
       - N8N_PORT=5678

@@ -1,3 +1,11 @@
+/**
+ * Any MongoDB URI the driver accepts: `mongodb+srv://…` or `mongodb://host:27017,…`.
+ *
+ * **SRV lookups:** If you see `querySrv ECONNREFUSED` / DNS errors on `_mongodb._tcp.…mongodb.net`,
+ * your resolver cannot query SRV records (VPN, ISP, firewall). Use Atlas’s **standard connection
+ * string** (comma-separated hosts + ports, `tls=true` / `retryWrites=true` in the query string)
+ * instead of SRV—the app does not require `mongodb+srv`.
+ */
 export function getMongoUri(): string | undefined {
   return process.env.MONGODB_URI?.trim() || undefined;
 }

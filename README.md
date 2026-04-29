@@ -9,6 +9,7 @@ Browser (React/NextJS)
    ├─> Server Actions (NextJS Backend)
    │     ├─> n8n (Docker): webhook → OpenAI “Cleo” JSON reply
    │     │      └─> POST /api/internal/chat-retrieve (Bearer secret) → Voyage + hybrid retrieve
+   │     ├─> Admin PDF → ingest in-process (chunk/embed → MongoDB)
    │     ├─> MongoDB Atlas: hotel_chunks + kb_meta
    │     ├─> In-Memory Storage Singleton (sessions, topics, leads)
    │     └─> Nodemailer (Optional Implementation)
@@ -17,7 +18,7 @@ Browser (React/NextJS)
 ```
 
 ## How It Works
-- **Knowledge injection**: Admins upload a PDF in the Admin Dashboard. The server loads the PDF, chunks text, embeds with **Voyage AI**, and writes chunks to MongoDB (see `docs/atlas-hotel-chunks-setup.md`).
+- **Knowledge injection**: Admins upload a PDF in the Admin Dashboard. The server ingests **in-process** (chunking, **Voyage AI** embeddings, MongoDB). The optional internal route `POST /api/internal/hotel-ingest` exposes the same pipeline for scripts or tooling (Bearer secret).
 - **AI processing**: Each guest message is sent to your **n8n webhook** (`N8N_CHAT_WEBHOOK_URL`). The workflow calls this app for retrieval, then calls the **OpenAI** Chat Completions API in n8n and returns structured JSON for Cleo.
 - **Escalation**: If the model sets `cannotAnswer: true`, an inline contact form appears for the guest to submit details.
 - **Analytics**: Admin stats use the in-memory store; topic categorization comes from the structured LLM output when the question is answered.
@@ -29,7 +30,7 @@ Browser (React/NextJS)
    npm install
    ```
 3. **Environment**:
-   Copy `.env.example` to `.env.local` and set `MONGODB_URI`, `VOYAGEAI_API_KEY`, `N8N_CHAT_WEBHOOK_URL`, `N8N_INTERNAL_SECRET`, and optional model/index overrides. Start n8n with Docker (`docs/n8n-chat-docker.md`). Set `OPENAI_API_KEY` in `.env.n8n` for the LLM step in n8n.
+   Copy `.env.local.example` to `.env.local` and set `MONGODB_URI`, `VOYAGEAI_API_KEY`, `N8N_CHAT_WEBHOOK_URL`, `N8N_INTERNAL_SECRET`, and optional overrides. Start n8n with Docker (`docs/n8n-chat-docker.md`). Set `OPENAI_API_KEY` in `.env.n8n` for the LLM step in n8n.
 4. **Development**:
    ```bash
    npm run dev

@@ -8,9 +8,8 @@ This project separates **ingestion** (PDF → database) from **chat** (question 
 Admin uploads PDF in Next.js (browser)
         │
         ▼
-Next.js: PDF → text chunks → Voyage embeddings → MongoDB Atlas (hotel_chunks)
+Next.js ingest in-process → PDF → chunks → Voyage → MongoDB Atlas (hotel_chunks)
         │
-        │   (Nothing here passes through n8n.)
         ▼
 Later: Guest asks a question in the chat UI
         │
@@ -27,7 +26,7 @@ Next.js searches MongoDB (hybrid: vector + text) → returns RETRIEVED TEXT SNIP
 n8n puts that text into an **OpenAI** chat prompt → JSON answer → back to Next.js → guest
 ```
 
-**You do not upload the PDF inside n8n.** After ingestion, the knowledge lives in MongoDB. Retrieval picks the best chunks for each question—same idea as feeding “relevant pages” to the model without sending the whole PDF every time.
+**PDF vs chat:** Ingestion is handled in **Next.js** (admin UI). Chat orchestration stays in **n8n**. After ingestion, knowledge lives in MongoDB; retrieval picks the best chunks for each question.
 
 ---
 
@@ -213,5 +212,5 @@ Connect **Webhook** → … → **Respond to Webhook** only on the branches that
 
 ## Summary
 
-- **PDF** → handled by **Next.js ingestion**, not n8n.  
+- **PDF** → **Next.js ingestion** only (upload in Admin dashboard).  
 - **n8n** → orchestrates **retrieve + LLM** so each answer uses **chunk text from your uploaded PDF** via MongoDB search.

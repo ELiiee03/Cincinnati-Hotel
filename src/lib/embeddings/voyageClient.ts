@@ -1,4 +1,3 @@
-import { VoyageEmbeddings } from '@langchain/community/embeddings/voyage';
 import {
   getVoyageApiKey,
   getVoyageEmbeddingDimensions,
@@ -96,17 +95,4 @@ export function createVoyageDocumentEmbeddings(): SafeVoyageEmbeddings {
 /** Retrieval: `query` input type for the user message embedding. */
 export function createVoyageQueryEmbeddings(): SafeVoyageEmbeddings {
   return new SafeVoyageEmbeddings('query');
-}
-
-/** Keep the LangChain-based factory available for anything that needs the full VoyageEmbeddings class. */
-export function createVoyageEmbeddingsLC(inputType: 'document' | 'query'): VoyageEmbeddings {
-  const apiKey = getVoyageApiKey();
-  if (!apiKey) throw new Error('VOYAGEAI_API_KEY is not set');
-  return new VoyageEmbeddings({
-    apiKey,
-    modelName: getVoyageEmbeddingModel(),
-    inputType,
-    truncation: true,
-    outputDimension: getVoyageEmbeddingDimensions(),
-  });
 }

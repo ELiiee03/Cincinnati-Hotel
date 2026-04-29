@@ -39,6 +39,9 @@ next-env.d.ts
 
 .genkit/*
 .env*
+.env.local
+.env.n8n
+studio.json
 
 # firebase
 firebase-debug.log

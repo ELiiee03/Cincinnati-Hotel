@@ -9,7 +9,7 @@ Your cluster must run **MongoDB 8.0+** so aggregation can use [`$rankFusion`](ht
 
 Environment variables (see `.env.example`):
 
-- `MONGODB_URI` — Atlas SRV connection string  
+- `MONGODB_URI` — Atlas connection string (**SRV or standard**). If `mongodb+srv` fails with `querySrv` / `_mongodb._tcp` DNS errors, use the **standard** URI from Atlas (hosts + `:27017`, no SRV)—the driver supports both.  
 - `MONGODB_DB` — optional, default `cincinnati_hotel`  
 - `MONGODB_CHUNKS_COLLECTION` — optional, default `hotel_chunks`  
 - `MONGODB_VECTOR_INDEX` — optional, default `hotel_vector_index`  

@@ -43,7 +43,7 @@ export function HotelFeatures() {
           <h2 className="font-headline text-primary text-4xl md:text-[2.5rem] tracking-[0.15em] uppercase">
             Discover Cincinnati Hotel
           </h2>
-          <p className="font-decorative italic text-secondary text-lg md:text-[1.1rem]">
+          <p className="font-decorative italic text-secondary/95 text-lg md:text-[1.1rem]">
             Where Every Detail Tells a Story
           </p>
         </div>
@@ -89,7 +89,7 @@ export function HotelFeatures() {
 
             <ul className="space-y-2">
               {['King & Twin options', 'Free high-speed Wi-Fi', '24-hr room service'].map((item, idx) => (
-                <li key={idx} className="flex items-center text-sm text-muted-foreground font-body">
+                <li key={idx} className="flex items-center text-sm text-foreground/90 font-body">
                   <span className="text-primary mr-3 text-xs">✦</span>
                   {item}
                 </li>
@@ -153,15 +153,15 @@ export function HotelFeatures() {
             </div>
 
             <div className="space-y-3 font-body text-sm">
-              <div className="flex justify-between items-center text-foreground/80">
+              <div className="flex justify-between items-center text-foreground/93">
                 <span className="uppercase tracking-wider">Breakfast</span>
                 <span className="font-body tabular-nums text-primary/80">{restaurant.hours.breakfast}</span>
               </div>
-              <div className="flex justify-between items-center text-foreground/80">
+              <div className="flex justify-between items-center text-foreground/93">
                 <span className="uppercase tracking-wider">Lunch</span>
                 <span className="font-body tabular-nums text-primary/80">{restaurant.hours.lunch}</span>
               </div>
-              <div className="flex justify-between items-center text-foreground/80">
+              <div className="flex justify-between items-center text-foreground/93">
                 <span className="uppercase tracking-wider">Dinner</span>
                 <span className="font-body tabular-nums text-primary/80">{restaurant.hours.dinner}</span>
               </div>
@@ -218,7 +218,7 @@ export function HotelFeatures() {
               <span>Open {wellness.poolHours}</span>
             </div>
 
-            <p className="font-decorative text-secondary/80 text-lg">
+            <p className="font-decorative text-secondary text-lg leading-relaxed">
               Full-service spa with {wellness.treatmentRooms} treatment rooms<br/>
               Sauna · Steam Room · Cold Plunge · Yoga Deck
             </p>
@@ -251,8 +251,8 @@ export function HotelFeatures() {
             </motion.div>
 
             <div className="pt-6 border-t border-border/30 w-full max-w-xl text-center space-y-1">
-              <p className="font-body text-xs text-muted-foreground">Cabana reservations available for hotel guests.</p>
-              <p className="font-body text-xs text-muted-foreground">Spa appointments recommended 48 hours in advance.</p>
+              <p className="font-body text-xs text-secondary/90">Cabana reservations available for hotel guests.</p>
+              <p className="font-body text-xs text-secondary/90">Spa appointments recommended 48 hours in advance.</p>
             </div>
           </div>
         </div>

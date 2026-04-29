@@ -3,7 +3,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, Send, Sparkles, Hotel } from 'lucide-react';
+import { ArrowLeft, MessageSquarePlus, Send, Sparkles, Hotel } from 'lucide-react';
 import { ChatMessage } from '@/components/chat/ChatMessage';
 import { TypingIndicator } from '@/components/chat/TypingIndicator';
 import { ContactForm } from '@/components/chat/ContactForm';
@@ -25,7 +25,7 @@ export default function ChatPage() {
   const [showContactForm, setShowContactForm] = useState(false);
   const [lastUnansweredQuestion, setLastUnansweredQuestion] = useState('');
   
-  const sessionId = useSessionId();
+  const { sessionId, startNewConversation } = useSessionId();
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -33,6 +33,14 @@ export default function ChatPage() {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
   }, [messages, isTyping]);
+
+  function handleNewConversation() {
+    setMessages([]);
+    setInput('');
+    setShowContactForm(false);
+    setLastUnansweredQuestion('');
+    startNewConversation();
+  }
 
   async function handleSend() {
     if (!input.trim() || !sessionId || isTyping) return;
@@ -115,7 +123,7 @@ export default function ChatPage() {
       <section className="flex-1 flex flex-col h-full relative">
         {/* Header */}
         <header className="h-20 border-b border-primary/10 flex items-center justify-between px-6 bg-background/80 backdrop-blur-md sticky top-0 z-20">
-          <div className="flex items-center space-x-4">
+          <div className="flex items-center gap-4 min-w-0">
             <div className="w-10 h-10 bg-primary/20 rounded-full flex items-center justify-center border border-primary/30 relative">
               <span className="text-primary font-headline text-xl">C</span>
               <div className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 border-2 border-background rounded-full" />
@@ -127,10 +135,34 @@ export default function ChatPage() {
               </p>
             </div>
           </div>
-          
-          <Link href="/" className="lg:hidden text-primary/60 hover:text-primary">
-            <ArrowLeft className="w-6 h-6" />
-          </Link>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={handleNewConversation}
+              className="border-primary/30 text-primary/90 hover:bg-primary/10 font-body uppercase text-[10px] tracking-wider hidden sm:inline-flex"
+              title="Clear this chat and start a new conversation"
+            >
+              <MessageSquarePlus className="w-4 h-4 mr-1.5" />
+              New chat
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              onClick={handleNewConversation}
+              className="sm:hidden text-primary/70 hover:text-primary hover:bg-primary/10"
+              title="New chat"
+              aria-label="Start a new conversation"
+            >
+              <MessageSquarePlus className="w-5 h-5" />
+            </Button>
+            <Link href="/" className="lg:hidden text-primary/60 hover:text-primary inline-flex items-center justify-center">
+              <ArrowLeft className="w-6 h-6" />
+            </Link>
+          </div>
         </header>
 
         {/* Messages */}

@@ -3,11 +3,12 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
-import { LayoutDashboard, FileUp, MessageSquareMore, Hotel, LogOut, Users, Tag, MailOpen, Clock } from 'lucide-react';
+import { LayoutDashboard, FileUp, MessageSquareMore, LogOut, Users, Tag, MailOpen, Clock, Trash2 } from 'lucide-react';
 import { StatsCard } from '@/components/admin/StatsCard';
 import { TopicChart } from '@/components/admin/TopicChart';
 import { UploadZone } from '@/components/admin/UploadZone';
-import { getStats } from '@/app/actions';
+import { deleteLead, getStats } from '@/app/actions';
+import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 
@@ -16,10 +17,23 @@ type Tab = 'dashboard' | 'upload' | 'inquiries';
 export default function AdminPage() {
   const [activeTab, setActiveTab] = useState<Tab>('dashboard');
   const [stats, setStats] = useState<any>(null);
-
+  const [deletingLeadId, setDeletingLeadId] = useState<string | null>(null);
   const fetchStats = async () => {
     const data = await getStats();
     setStats(data);
+  };
+
+  const handleDeleteLead = async (leadId: string) => {
+    if (!confirm('Remove this inquiry from the list? This cannot be undone.')) {
+      return;
+    }
+    setDeletingLeadId(leadId);
+    try {
+      await deleteLead(leadId);
+      await fetchStats();
+    } finally {
+      setDeletingLeadId(null);
+    }
   };
 
   useEffect(() => {
@@ -86,12 +100,17 @@ export default function AdminPage() {
               className="space-y-8"
             >
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <StatsCard label="Total Sessions" value={stats?.totalSessions || 0} icon={<Users className="w-6 h-6" />} />
+                <div className="space-y-2">
+                  <StatsCard label="Total Sessions" value={stats?.totalSessions || 0} icon={<Users className="w-6 h-6" />} />
+                  <p className="text-[11px] text-muted-foreground font-body leading-relaxed px-1">
+                    This is one running total (not a list of chats).
+                  </p>
+                </div>
                 <StatsCard label="Topics Tracked" value={Object.keys(stats?.topicStats || {}).length} icon={<Tag className="w-6 h-6" />} />
                 <StatsCard label="Guest Inquiries" value={stats?.totalLeads || 0} icon={<MailOpen className="w-6 h-6" />} />
               </div>
 
-              <TopicChart data={stats?.topicStats || {}} />
+              <TopicChart data={stats?.topicStats || {}} onDataChange={fetchStats} />
             </motion.div>
           )}
 
@@ -128,9 +147,23 @@ export default function AdminPage() {
                           <h3 className="font-headline text-xl text-primary">{lead.name}</h3>
                           <p className="text-sm text-muted-foreground font-body">{lead.email} • {lead.phone}</p>
                         </div>
-                        <div className="flex items-center text-[10px] uppercase tracking-widest text-muted-foreground">
-                          <Clock className="w-3 h-3 mr-1" />
-                          {format(new Date(lead.timestamp), 'MMM dd, yyyy • HH:mm')}
+                        <div className="flex items-center gap-3 shrink-0">
+                          <div className="flex items-center text-[10px] uppercase tracking-widest text-muted-foreground">
+                            <Clock className="w-3 h-3 mr-1" />
+                            {format(new Date(lead.timestamp), 'MMM dd, yyyy • HH:mm')}
+                          </div>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            className="border-destructive/40 text-destructive hover:bg-destructive/10"
+                            disabled={deletingLeadId === lead.id}
+                            aria-label={`Delete inquiry from ${lead.name}`}
+                            onClick={() => handleDeleteLead(lead.id)}
+                          >
+                            <Trash2 className="w-4 h-4" />
+                            Delete
+                          </Button>
                         </div>
                       </div>
                       

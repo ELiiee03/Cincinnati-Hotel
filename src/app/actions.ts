@@ -1,13 +1,33 @@
 'use server';
 
+import { connection } from 'next/server';
 import { sendEscalationEmail } from '@/lib/email/sendEscalationEmail';
 import { runHotelChat } from '@/lib/chat/hotelN8n';
 import { ingestHotelPdfFromBuffer } from '@/lib/ingestion/ingestHotelPdf';
+import {
+  incrementSessionsMongo,
+  pushLeadMongo,
+  readAnalytics,
+  removeLeadMongo,
+  removeTopicStatMongo,
+  trackTopicMongo,
+} from '@/lib/mongodb/analytics';
 import { getDb } from '@/lib/mongodb/client';
 import { countChunksForVersion, getActiveKbVersion } from '@/lib/mongodb/kbMeta';
 import { store } from '@/lib/store';
 
 export async function getStats() {
+  await connection();
+
+  try {
+    const db = await getDb();
+    if (db) {
+      return await readAnalytics(db);
+    }
+  } catch {
+    // Fall through to in-memory store (e.g. transient DB failure).
+  }
+
   return {
     totalSessions: store.totalSessions,
     topicStats: store.topicStats,
@@ -51,6 +71,14 @@ export async function processChat(input: {
 }) {
   if (input.conversationHistory.length === 0) {
     store.incrementSessions();
+    const db = await getDb();
+    if (db) {
+      try {
+        await incrementSessionsMongo(db);
+      } catch {
+        /* rely on in-memory store */
+      }
+    }
   }
 
   const result = await runHotelChat({
@@ -61,6 +89,14 @@ export async function processChat(input: {
 
   if (!result.cannotAnswer && result.topic) {
     store.trackTopic(result.topic);
+    const db = await getDb();
+    if (db) {
+      try {
+        await trackTopicMongo(db, result.topic);
+      } catch {
+        /* rely on in-memory store */
+      }
+    }
   }
 
   return result;
@@ -86,7 +122,39 @@ export async function submitContact(lead: {
   }
 
   store.addLead(lead);
+
+  const db = await getDb();
+  if (db) {
+    try {
+      await pushLeadMongo(db, lead);
+    } catch {
+      /* rely on in-memory store */
+    }
+  }
+
   console.log('New inquiry received from:', lead.name);
+  return { success: true as const };
+}
+
+export async function deleteLead(leadId: string) {
+  await connection();
+  const db = await getDb();
+  if (db) {
+    await removeLeadMongo(db, leadId);
+  } else {
+    store.removeLead(leadId);
+  }
+  return { success: true as const };
+}
+
+export async function deleteTopicStat(topicKey: string) {
+  await connection();
+  const db = await getDb();
+  if (db) {
+    await removeTopicStatMongo(db, topicKey);
+  } else {
+    store.removeTopicStat(topicKey);
+  }
   return { success: true as const };
 }
 
