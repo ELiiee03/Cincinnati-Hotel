@@ -49,6 +49,18 @@ export async function incrementSessionsMongo(db: Db): Promise<void> {
   );
 }
 
+/** Set the aggregate session counter back to zero (dashboard "Total Sessions"). */
+export async function resetTotalSessionsMongo(db: Db): Promise<void> {
+  await db.collection<AnalyticsDoc>(COLLECTION).updateOne(
+    singletonFilter,
+    {
+      $set: { totalSessions: 0 },
+      $setOnInsert: { topicStats: {}, contactLeads: [] },
+    },
+    { upsert: true },
+  );
+}
+
 export async function trackTopicMongo(db: Db, topic: string): Promise<void> {
   const key = sanitizeTopicKey(topic);
   await db.collection<AnalyticsDoc>(COLLECTION).updateOne(

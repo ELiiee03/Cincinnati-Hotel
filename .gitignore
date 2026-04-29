@@ -42,7 +42,6 @@ next-env.d.ts
 .env.local
 .env.n8n
 studio.json
-
 # firebase
 firebase-debug.log
 firestore-debug.log

@@ -102,9 +102,9 @@ export default function AdminPage() {
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <div className="space-y-2">
                   <StatsCard label="Total Sessions" value={stats?.totalSessions || 0} icon={<Users className="w-6 h-6" />} />
-                  <p className="text-[11px] text-muted-foreground font-body leading-relaxed px-1">
+                  {/* <p className="text-[11px] text-muted-foreground font-body leading-relaxed px-1">
                     This is one running total (not a list of chats).
-                  </p>
+                  </p> */}
                 </div>
                 <StatsCard label="Topics Tracked" value={Object.keys(stats?.topicStats || {}).length} icon={<Tag className="w-6 h-6" />} />
                 <StatsCard label="Guest Inquiries" value={stats?.totalLeads || 0} icon={<MailOpen className="w-6 h-6" />} />
