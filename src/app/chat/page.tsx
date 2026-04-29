@@ -8,7 +8,6 @@ import { ChatMessage } from '@/components/chat/ChatMessage';
 import { TypingIndicator } from '@/components/chat/TypingIndicator';
 import { ContactForm } from '@/components/chat/ContactForm';
 import { useSessionId } from '@/hooks/use-session-id';
-import { processChat } from '@/app/actions';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 
@@ -49,11 +48,19 @@ export default function ChatPage() {
     setShowContactForm(false);
 
     try {
-      const result = await processChat({
-        message: userMessage.content,
-        sessionId,
-        conversationHistory: messages.map(m => ({ role: m.role, content: m.content }))
+      const chatRes = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          message: userMessage.content,
+          sessionId,
+          conversationHistory: messages.map(m => ({ role: m.role, content: m.content })),
+        }),
       });
+      const result = await chatRes.json();
+      if (!chatRes.ok) {
+        throw new Error((result && result.error) || 'Chat request failed');
+      }
 
       const cleoMessage: Message = {
         role: 'model',

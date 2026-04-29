@@ -2,7 +2,8 @@
 
 import { connection } from 'next/server';
 import { sendEscalationEmail } from '@/lib/email/sendEscalationEmail';
-import { runHotelChat } from '@/lib/chat/hotelN8n';
+import { processGuestChatMessage } from '@/lib/chat/processGuestMessage';
+import type { ChatHistoryTurn } from '@/lib/chat/schemas';
 import { ingestHotelPdfFromBuffer } from '@/lib/ingestion/ingestHotelPdf';
 import {
   incrementSessionsMongo,
@@ -67,39 +68,9 @@ export async function uploadHotelInfo(formData: FormData) {
 export async function processChat(input: {
   message: string;
   sessionId: string;
-  conversationHistory: any[];
+  conversationHistory: ChatHistoryTurn[];
 }) {
-  if (input.conversationHistory.length === 0) {
-    store.incrementSessions();
-    const db = await getDb();
-    if (db) {
-      try {
-        await incrementSessionsMongo(db);
-      } catch {
-        /* rely on in-memory store */
-      }
-    }
-  }
-
-  const result = await runHotelChat({
-    message: input.message,
-    sessionId: input.sessionId,
-    conversationHistory: input.conversationHistory,
-  });
-
-  if (!result.cannotAnswer && result.topic) {
-    store.trackTopic(result.topic);
-    const db = await getDb();
-    if (db) {
-      try {
-        await trackTopicMongo(db, result.topic);
-      } catch {
-        /* rely on in-memory store */
-      }
-    }
-  }
-
-  return result;
+  return processGuestChatMessage(input);
 }
 
 export async function submitContact(lead: {

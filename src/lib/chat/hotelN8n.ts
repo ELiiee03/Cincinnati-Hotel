@@ -71,11 +71,30 @@ export async function runHotelChat(input: {
   const rawText = await res.text().catch(() => '');
   let body: unknown;
   try {
-    body = rawText ? parseWebhookJsonBody(rawText) : null;
+    const trimmed = rawText.trim();
+    if (!trimmed) {
+      console.error(
+        'n8n webhook returned an empty HTTP body (ensure Respond to Webhook sends JSON with cannotAnswer, reply, and optional topic)',
+      );
+      return { cannotAnswer: true, reply: FALLBACK_REPLY };
+    }
+    body = parseWebhookJsonBody(rawText);
   } catch {
     console.error(
       'n8n webhook returned non-JSON body (check Respond to Webhook output)',
       rawText.slice(0, 500),
+    );
+    return { cannotAnswer: true, reply: FALLBACK_REPLY };
+  }
+
+  if (
+    body === null ||
+    typeof body !== 'object' ||
+    Array.isArray(body)
+  ) {
+    console.error(
+      'n8n webhook must return a JSON object { cannotAnswer, reply, topic? }; received:',
+      body === null ? 'null' : Array.isArray(body) ? 'array' : typeof body,
     );
     return { cannotAnswer: true, reply: FALLBACK_REPLY };
   }
