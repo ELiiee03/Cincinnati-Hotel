@@ -2,6 +2,19 @@
 
 A luxury hotel AI chatbot application built with Next.js, featuring an "Opulent" design aesthetic. Chat orchestration runs in **n8n** (see `docker-compose.yml` and `docs/n8n-chat-docker.md`). Retrieval uses **MongoDB Atlas** hybrid RAG (`$vectorSearch` + `$search` + `$rankFusion`) via an internal API route called by n8n.
 
+## Sample guest questions
+
+For more prompts to exercise the concierge, tune **n8n** / the LLM, and align `topic` labels in webhook JSON, see [`docs/questions-by-topic.md`](docs/questions-by-topic.md). A few examples per category:
+
+| Topic | Examples |
+|-------|----------|
+| **Rooms** | Can I see a floor plan or photos of your standard king room? · Can I request a quiet room away from the elevator? |
+| **Restaurant** | Do you serve lunch, or only breakfast and dinner? · Is there a bar or lounge for drinks without a full dinner? |
+| **Spa** | Do I need to book spa services in advance during busy weekends? · Is the fitness center open to hotel guests 24/7? |
+| **Pricing** | Do weekday rates differ a lot from weekend rates? · How far in advance do I need to cancel to avoid a penalty? |
+| **Amenities** | Is there a pool, and if so, what are the hours? · Do you have ADA-accessible rooms and public areas I should know about? |
+| **General** | How close are you to downtown Cincinnati and the riverfront? · How early can I leave bags if my flight is hours after checkout? |
+
 ## Architecture Overview
 ```
 Browser (React/NextJS)

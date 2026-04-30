@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
-import { LayoutDashboard, FileUp, MessageSquareMore, LogOut, Users, Tag, MailOpen, Clock, Trash2 } from 'lucide-react';
+import { LayoutDashboard, FileUp, MessageSquareMore, LogOut, Users, Tag, MailOpen, Clock, Trash2, Loader2 } from 'lucide-react';
 import { StatsCard } from '@/components/admin/StatsCard';
 import { TopicChart } from '@/components/admin/TopicChart';
 import { UploadZone } from '@/components/admin/UploadZone';
@@ -17,10 +17,15 @@ type Tab = 'dashboard' | 'upload' | 'inquiries';
 export default function AdminPage() {
   const [activeTab, setActiveTab] = useState<Tab>('dashboard');
   const [stats, setStats] = useState<any>(null);
+  const [statsLoaded, setStatsLoaded] = useState(false);
   const [deletingLeadId, setDeletingLeadId] = useState<string | null>(null);
   const fetchStats = async () => {
-    const data = await getStats();
-    setStats(data);
+    try {
+      const data = await getStats();
+      setStats(data);
+    } finally {
+      setStatsLoaded(true);
+    }
   };
 
   const handleDeleteLead = async (leadId: string) => {
@@ -99,18 +104,29 @@ export default function AdminPage() {
               exit={{ opacity: 0, y: -10 }}
               className="space-y-8"
             >
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div className="space-y-2">
-                  <StatsCard label="Total Sessions" value={stats?.totalSessions || 0} icon={<Users className="w-6 h-6" />} />
-                  {/* <p className="text-[11px] text-muted-foreground font-body leading-relaxed px-1">
-                    This is one running total (not a list of chats).
-                  </p> */}
+              {!statsLoaded ? (
+                <div
+                  className="flex flex-col items-center justify-center gap-4 py-24 rounded-lg border border-border bg-card/30"
+                  role="status"
+                  aria-live="polite"
+                  aria-label="Loading dashboard data"
+                >
+                  <Loader2 className="h-10 w-10 animate-spin text-primary" aria-hidden />
+                  <p className="text-sm text-muted-foreground font-body">Loading dashboard…</p>
                 </div>
-                <StatsCard label="Topics Tracked" value={Object.keys(stats?.topicStats || {}).length} icon={<Tag className="w-6 h-6" />} />
-                <StatsCard label="Guest Inquiries" value={stats?.totalLeads || 0} icon={<MailOpen className="w-6 h-6" />} />
-              </div>
+              ) : (
+                <>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div className="space-y-2">
+                      <StatsCard label="Total Sessions" value={stats?.totalSessions || 0} icon={<Users className="w-6 h-6" />} />
+                    </div>
+                    <StatsCard label="Topics Tracked" value={Object.keys(stats?.topicStats || {}).length} icon={<Tag className="w-6 h-6" />} />
+                    <StatsCard label="Guest Inquiries" value={stats?.totalLeads || 0} icon={<MailOpen className="w-6 h-6" />} />
+                  </div>
 
-              <TopicChart data={stats?.topicStats || {}} onDataChange={fetchStats} />
+                  <TopicChart data={stats?.topicStats || {}} onDataChange={fetchStats} />
+                </>
+              )}
             </motion.div>
           )}
 
@@ -139,7 +155,17 @@ export default function AdminPage() {
               </div>
 
               <div className="grid grid-cols-1 gap-4">
-                {stats?.leads && stats.leads.length > 0 ? (
+                {!statsLoaded ? (
+                  <div
+                    className="flex flex-col items-center justify-center gap-4 py-24 rounded-lg border border-border bg-card/30"
+                    role="status"
+                    aria-live="polite"
+                    aria-label="Loading inquiries"
+                  >
+                    <Loader2 className="h-10 w-10 animate-spin text-primary" aria-hidden />
+                    <p className="text-sm text-muted-foreground font-body">Loading inquiries…</p>
+                  </div>
+                ) : stats?.leads && stats.leads.length > 0 ? (
                   stats.leads.map((lead: any) => (
                     <div key={lead.id} className="bg-card border border-border p-6 rounded-lg space-y-4 hover:border-primary/30 transition-colors">
                       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
